@@ -1,0 +1,148 @@
+
+Task:
+  a) Algorithm for computing n! (factorial)
+  b) Stack described as a data structure + real-life applications (see README section at bottom)
+  c) Implementation of n! using a stack, in two ways:
+       - "Forward" stack build:  push 1..n while computing running product on the way up
+       - "Backward" stack build: push n..1, then pop them off and multiply
+
+A Stack is a Last-In-First-Out (LIFO) structure: the last item pushed in is
+the first item popped out - like a stack of plates. It only supports:
+    push(item)   -> add an item to the top
+    pop()        -> remove and return the top item
+    peek()/top() -> look at the top item without removing it
+    is_empty()   -> check if the stack has anything in it
+"""
+
+
+class Stack:
+    """A simple stack built on top of a Python list."""
+
+    def __init__(self):
+        self._items = []  # underlying storage; end of list = "top" of stack
+
+    def push(self, item):
+        self._items.append(item)
+
+    def pop(self):
+        if self.is_empty():
+            raise IndexError("pop from an empty stack")
+        return self._items.pop()
+
+    def peek(self):
+        if self.is_empty():
+            raise IndexError("peek from an empty stack")
+        return self._items[-1]
+
+    def is_empty(self):
+        return len(self._items) == 0
+
+    def size(self):
+        return len(self._items)
+
+    def __str__(self):
+        # shows the stack from bottom -> top, left to right
+        return str(self._items)
+
+
+# ---------------------------------------------------------------------------
+# (c) FORWARD stack factorial
+# ---------------------------------------------------------------------------
+def factorial_forward_stack(n):
+    """
+    Push numbers 1, 2, 3, ..., n onto a stack (this mirrors the way the
+    problem statement builds up: 1! , 1!x2 , 2!x3 , ...).
+    Then pop them off (n, n-1, ..., 1) multiplying as we go.
+
+    Algorithm:
+        1. Create an empty stack.
+        2. For i = 1 to n: push(i)
+        3. result = 1
+        4. While stack is not empty:
+               result = result * pop()
+        5. Return result
+    """
+    stack = Stack()
+
+    # Step 1 & 2: push 1, 2, 3, ..., n
+    for i in range(1, n + 1):
+        stack.push(i)
+        print(f"Pushed {i:>2} -> stack is now {stack}")
+
+    # Step 3 & 4: pop everything off, multiplying as we go
+    result = 1
+    print("\nNow popping and multiplying:")
+    while not stack.is_empty():
+        value = stack.pop()
+        result *= value
+        print(f"Popped {value:>2} -> running result = {result}")
+
+    return result
+
+
+# ---------------------------------------------------------------------------
+# (c) BACKWARD stack factorial
+# ---------------------------------------------------------------------------
+def factorial_backward_stack(n):
+    """
+    Push numbers n, n-1, ..., 1 onto a stack (i.e. build it 'backward'
+    compared to the function above). Then pop them off, which naturally
+    comes out as 1, 2, 3, ..., n and we multiply as we go.
+
+    Algorithm:
+        1. Create an empty stack.
+        2. For i = n down to 1: push(i)
+        3. result = 1
+        4. While stack is not empty:
+               result = result * pop()
+        5. Return result
+    """
+    stack = Stack()
+
+    # Step 1 & 2: push n, n-1, ..., 1
+    for i in range(n, 0, -1):
+        stack.push(i)
+        print(f"Pushed {i:>2} -> stack is now {stack}")
+
+    # Step 3 & 4: pop everything off, multiplying as we go
+    result = 1
+    print("\nNow popping and multiplying:")
+    while not stack.is_empty():
+        value = stack.pop()
+        result *= value
+        print(f"Popped {value:>2} -> running result = {result}")
+
+    return result
+
+
+# ---------------------------------------------------------------------------
+# (a) A plain recursive algorithm, matching the definition in the task sheet:
+#     1! = 1
+#     n! = (n-1)! x n
+# Included for comparison / to show you understand the "module" recurrence.
+# ---------------------------------------------------------------------------
+def factorial_recursive(n):
+    if n <= 1:
+        return 1
+    return factorial_recursive(n - 1) * n
+
+
+if __name__ == "__main__":
+    n = 5
+
+    print("=" * 50)
+    print(f"FORWARD stack method: computing {n}!")
+    print("=" * 50)
+    fwd = factorial_forward_stack(n)
+    print(f"\n{n}! (forward stack) = {fwd}\n")
+
+    print("=" * 50)
+    print(f"BACKWARD stack method: computing {n}!")
+    print("=" * 50)
+    bwd = factorial_backward_stack(n)
+    print(f"\n{n}! (backward stack) = {bwd}\n")
+
+    print("=" * 50)
+    print("Cross-check with plain recursion")
+    print("=" * 50)
+    print(f"{n}! (recursive)       = {factorial_recursive(n)}")
